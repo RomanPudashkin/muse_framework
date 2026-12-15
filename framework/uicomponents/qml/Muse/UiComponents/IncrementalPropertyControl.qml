@@ -27,9 +27,9 @@ import Muse.Ui
 Item {
     id: root
 
-    property int iconMode: !iconImage.isEmpty ? IncrementalPropertyControl.Left : IncrementalPropertyControl.Hidden
+    property int iconMode: root.icon !== IconCode.NONE ? IncrementalPropertyControl.Left : IncrementalPropertyControl.Hidden
     property int iconBackgroundSize: 20
-    property alias icon: iconImage.iconCode
+    property int icon: IconCode.NONE
     property alias prefixIcon: textInputField.hintIcon
 
     property alias isIndeterminate: textInputField.isIndeterminate
@@ -124,22 +124,24 @@ Item {
         property bool isCustom: Boolean(onIncrement) && Boolean(onDecrement)
     }
 
-    Rectangle {
+    Loader {
         id: iconBackground
 
         anchors.verticalCenter: parent.verticalCenter
 
-        height: root.iconBackgroundSize
-        width: root.iconBackgroundSize
+        active: root.iconMode !== IncrementalPropertyControl.Hidden
 
-        color: ui.theme.buttonColor
-        opacity: root.enabled ? ui.theme.buttonOpacityNormal : ui.theme.itemOpacityDisabled
+        sourceComponent: Rectangle {
+            height: root.iconBackgroundSize
+            width: root.iconBackgroundSize
 
-        visible: !iconImage.isEmpty
+            color: ui.theme.buttonColor
+            opacity: root.enabled ? ui.theme.buttonOpacityNormal : ui.theme.itemOpacityDisabled
 
-        StyledIconLabel {
-            id: iconImage
-            anchors.fill: parent
+            StyledIconLabel {
+                anchors.fill: parent
+                iconCode: root.icon
+            }
         }
     }
 
@@ -302,11 +304,6 @@ Item {
                 anchors.left: root.left
                 anchors.right: root.right
             }
-
-            PropertyChanges {
-                target: iconBackground
-                visible: false
-            }
         },
 
         State {
@@ -322,11 +319,6 @@ Item {
                 target: textInputField
                 anchors.left: iconBackground.right
                 anchors.right: root.right
-            }
-
-            PropertyChanges {
-                target: iconBackground
-                visible: true
             }
 
             AnchorChanges {
@@ -348,11 +340,6 @@ Item {
                 target: textInputField
                 anchors.left: root.left
                 anchors.right: iconBackground.left
-            }
-
-            PropertyChanges {
-                target: iconBackground
-                visible: true
             }
 
             AnchorChanges {
