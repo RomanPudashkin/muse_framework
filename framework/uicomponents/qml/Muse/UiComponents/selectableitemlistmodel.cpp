@@ -22,6 +22,9 @@
 
 #include "selectableitemlistmodel.h"
 
+#include <algorithm>
+#include <functional>
+
 #include "log.h"
 
 using namespace muse::uicomponents;
@@ -153,19 +156,14 @@ void SelectableItemListModel::removeSelection()
         return;
     }
 
-    ItemList itemsToRemove;
-    for (int row : selectedRows) {
-        itemsToRemove << m_items[row];
-    }
-
-    beginResetModel();
+    std::sort(selectedRows.begin(), selectedRows.end(), std::greater<int>());
     m_selection->clear();
 
-    for (auto item : itemsToRemove) {
-        m_items.removeOne(item);
+    for (int row : std::as_const(selectedRows)) {
+        beginRemoveRows(QModelIndex(), row, row);
+        m_items.removeAt(row);
+        endRemoveRows();
     }
-
-    endResetModel();
 
     emit countChanged();
 
