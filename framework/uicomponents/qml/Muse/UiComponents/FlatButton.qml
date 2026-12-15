@@ -225,7 +225,24 @@ FocusScope {
         readonly property real itemImplicitHeight: (item as Item)?.implicitHeight ?? 0
 
         sourceComponent: root.contentItem ? root.contentItem : defaultContentComponent
-        readonly property Component defaultContentComponent: root.isVertical ? verticalContentComponent : horizontalContentComponent
+        readonly property Component defaultContentComponent: {
+            if (root.buttonType === FlatButton.IconOnly && !Boolean(root.text)) {
+                return iconOnlyContentComponent
+            }
+
+            return root.isVertical ? verticalContentComponent : horizontalContentComponent
+        }
+    }
+
+    Component {
+        id: iconOnlyContentComponent
+
+        StyledIconLabel {
+            width: Math.min(implicitWidth, root.width)
+            iconCode: root.icon
+            font: root.iconFont
+            color: root.iconColor
+        }
     }
 
     Component {
