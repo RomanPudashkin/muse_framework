@@ -83,27 +83,31 @@ ListView {
         }
     }
 
-    ArrowScrollButton {
+    Loader {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
 
-        icon: IconCode.UP
-        isScrollUp: true
-        view: root
+        active: root.arrowControlsAvailable
 
-        enabled: root.arrowControlsAvailable
+        sourceComponent: ArrowScrollButton {
+            icon: IconCode.UP
+            isScrollUp: true
+            view: root
+        }
     }
 
-    ArrowScrollButton {
+    Loader {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
 
-        icon: IconCode.DOWN
-        isScrollUp: false
-        view: root
+        active: root.arrowControlsAvailable
 
-        enabled: root.arrowControlsAvailable
+        sourceComponent: ArrowScrollButton {
+            icon: IconCode.DOWN
+            isScrollUp: false
+            view: root
+        }
     }
 }
