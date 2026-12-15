@@ -63,7 +63,7 @@ FocusScope {
             height: root.isExpanded ? implicitHeight : 0
             width: root.width
 
-            enabled: root.isExpanded
+            active: root.isExpanded
 
             opacity: 0
 
