@@ -50,6 +50,10 @@ void QmlToolTip::show(QQuickItem* item, const QString& title, const QString& des
     bool toolTipNotOpened = m_item == nullptr;
     bool openTimerStarted = m_openTimer.isActive();
 
+    if (m_item) {
+        disconnect(m_item, &QObject::destroyed, this, &QmlToolTip::onItemDestruction);
+    }
+
     m_item = item;
     m_shouldBeClosed = false;
 
