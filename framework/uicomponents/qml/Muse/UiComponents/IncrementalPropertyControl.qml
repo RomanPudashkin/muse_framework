@@ -98,7 +98,7 @@ Item {
         } else {
             var value = root.isIndeterminate ? 0.0 : Number(currentValue)
             if (value - step < root.minValue) {
-                newValue = wrap ? root.maxValue + (value - step + root.minValue) : root.minValue
+                newValue = wrap ? root.maxValue - (root.minValue - (value - step)) : root.minValue
             } else {
                 newValue = value - step
             }
