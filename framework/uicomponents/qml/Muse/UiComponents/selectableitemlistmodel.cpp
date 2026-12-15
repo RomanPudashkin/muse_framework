@@ -265,6 +265,8 @@ void SelectableItemListModel::insertItem(int row, QObject* item)
     beginInsertRows(QModelIndex(), row, row);
     m_items.insert(row, item);
     endInsertRows();
+
+    emit countChanged();
 }
 
 void SelectableItemListModel::setIsMovingUpAvailable(bool isMovingUpAvailable)
