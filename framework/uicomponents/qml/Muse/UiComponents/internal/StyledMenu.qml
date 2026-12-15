@@ -138,6 +138,27 @@ MenuView {
         }
     }
 
+    function ensureSubMenuLoader() {
+        if (root.subMenuLoader) {
+            return
+        }
+
+        var menuLoaderComponent = Qt.createComponent("../StyledMenuLoader.qml");
+        root.subMenuLoader = menuLoaderComponent.createObject(root.window)
+        root.subMenuLoader.hasSiblingMenus = root.hasSiblingMenus
+
+        root.subMenuLoader.handleMenuItem.connect(function(itemId) {
+            root.handleMenuItem(itemId)
+        })
+
+        root.subMenuLoader.closed.connect(function(force) {
+            if (force) {
+                root.close(true)
+                root.openNextMenu()
+            }
+        })
+    }
+
     property var subMenuLoader: null
     readonly property bool isSubMenuOpen: Boolean(root.subMenuLoader) && root.subMenuLoader.isMenuOpened
     property MenuMetrics menuMetrics: null
@@ -234,22 +255,6 @@ MenuView {
         }
 
         Component.onCompleted: {
-            var menuLoaderComponent = Qt.createComponent("../StyledMenuLoader.qml");
-            root.subMenuLoader = menuLoaderComponent.createObject(root.window)
-            root.subMenuLoader.menuAnchorItem = root.anchorItem
-            root.subMenuLoader.hasSiblingMenus = root.hasSiblingMenus
-
-            root.subMenuLoader.handleMenuItem.connect(function(itemId) {
-                root.handleMenuItem(itemId)
-            })
-
-            root.subMenuLoader.closed.connect(function(force) {
-                if (force) {
-                    root.close(true)
-                    root.openNextMenu()
-                }
-            })
-
             shortcutOverrideModel.init()
         }
 
@@ -516,7 +521,7 @@ MenuView {
                         onOpenSubMenuRequested: function(byHover) {
                             if (!hasSubMenu) {
                                 if (byHover) {
-                                    root.subMenuLoader.close()
+                                    root.closeSubMenu()
                                 }
 
                                 return
@@ -531,12 +536,13 @@ MenuView {
 
                             item.navigation.requestActive()
 
+                            root.ensureSubMenuLoader()
                             root.subMenuLoader.parent = item
                             root.subMenuLoader.open(subMenuItems)
                         }
 
                         onCloseSubMenuRequested: {
-                            root.subMenuLoader.close()
+                            root.closeSubMenu()
                         }
 
                         onHandleMenuItem: function(itemId) {
