@@ -57,18 +57,14 @@ Item {
         property int spacingAfterSection: spacingBeforeSection
 
         function modelSections() {
-            var _sections = []
+            var _sections = new Set()
 
             for (var i = 0; i < root.model.length; i++) {
                 var element = root.model.get(i)
-
-                var section = element[root.sectionRole]
-                if (!_sections.includes(section)) {
-                    _sections.push(section)
-                }
+                _sections.add(element[root.sectionRole])
             }
 
-            return _sections
+            return Array.from(_sections)
         }
     }
 
