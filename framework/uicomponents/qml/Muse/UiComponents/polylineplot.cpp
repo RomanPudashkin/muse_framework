@@ -1383,9 +1383,14 @@ void PolylinePlot::hoverMoveEvent(QHoverEvent* e)
         return;
     }
 
+    const int oldHoveredIndex = pointIndexAtPx(m_hoverPx);
+    const bool oldGhostVisible = m_ghostPointsEnabled && m_hoveredOnLine && m_pressedPointIndex < 0;
+    const QPointF oldGhostPx = m_hoverGhostPx;
+
     m_hoverPx = e->position();
 
-    const bool nearPoint = (pointIndexAtPx(m_hoverPx) >= 0);
+    const int hoveredIndex = pointIndexAtPx(m_hoverPx);
+    const bool nearPoint = (hoveredIndex >= 0);
 
     bool nearLine = false;
     if (m_ghostPointsEnabled) {
@@ -1407,7 +1412,11 @@ void PolylinePlot::hoverMoveEvent(QHoverEvent* e)
     updateCursor();
 
     updateActivePoint();
-    update();
+
+    const bool ghostVisible = m_ghostPointsEnabled && m_hoveredOnLine && m_pressedPointIndex < 0;
+    if (hoveredIndex != oldHoveredIndex || ghostVisible != oldGhostVisible || (ghostVisible && m_hoverGhostPx != oldGhostPx)) {
+        update();
+    }
 
     // IMPORTANT: only consume hover when automation is actually interactive.
     // Otherwise let underlying ClipItem hover area keep containsMouse=true,
