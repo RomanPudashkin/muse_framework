@@ -23,10 +23,40 @@ import QtQuick
 import QtQuick.Controls
 
 Flickable {
+    id: root
+
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     maximumFlickVelocity: ui.theme.flickableMaxVelocity
 
     ScrollBar.vertical: StyledScrollBar {}
-    ScrollBar.horizontal: StyledScrollBar {}
+
+    readonly property bool needsHorizontalScrollBar: root.contentWidth > root.width
+
+    onNeedsHorizontalScrollBarChanged: {
+        prv.ensureHorizontalScrollBar()
+    }
+
+    Component.onCompleted: {
+        prv.completed = true
+        prv.ensureHorizontalScrollBar()
+    }
+
+    QtObject {
+        id: prv
+
+        property bool completed: false
+
+        function ensureHorizontalScrollBar() {
+            if (prv.completed && root.needsHorizontalScrollBar && !root.ScrollBar.horizontal) {
+                root.ScrollBar.horizontal = horizontalScrollBarComp.createObject(root)
+            }
+        }
+    }
+
+    Component {
+        id: horizontalScrollBarComp
+
+        StyledScrollBar {}
+    }
 }
