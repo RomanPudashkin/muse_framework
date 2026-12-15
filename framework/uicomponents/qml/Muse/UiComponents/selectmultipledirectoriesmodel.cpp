@@ -30,7 +30,25 @@ using namespace muse::uicomponents;
 SelectMultipleDirectoriesModel::SelectMultipleDirectoriesModel(QObject* parent)
     : QAbstractListModel(parent), muse::Contextable(muse::iocCtxForQmlObject(this)), m_selectionModel(new ItemMultiSelectionModel(this))
 {
-    connect(m_selectionModel, &ItemMultiSelectionModel::selectionChanged, this, &SelectMultipleDirectoriesModel::selectionChanged);
+    connect(m_selectionModel, &ItemMultiSelectionModel::selectionChanged, this,
+            [this](const QItemSelection& selected, const QItemSelection& deselected) {
+        QModelIndexList changedIndexes;
+        changedIndexes << selected.indexes();
+        changedIndexes << deselected.indexes();
+
+        if (!changedIndexes.isEmpty()) {
+            int firstRow = changedIndexes.first().row();
+            int lastRow = firstRow;
+            for (const QModelIndex& idx : std::as_const(changedIndexes)) {
+                firstRow = std::min(firstRow, idx.row());
+                lastRow = std::max(lastRow, idx.row());
+            }
+
+            emit dataChanged(index(firstRow), index(lastRow), { SelectedRole });
+        }
+
+        emit selectionChanged();
+    });
 }
 
 QVariant SelectMultipleDirectoriesModel::data(const QModelIndex& index, int role) const
@@ -100,7 +118,6 @@ void SelectMultipleDirectoriesModel::selectRow(int row)
 
     QModelIndex rowIndex = index(row);
     m_selectionModel->select(rowIndex);
-    emit dataChanged(index(0), index(rowCount() - 1), { SelectedRole });
 }
 
 void SelectMultipleDirectoriesModel::removeSelectedDirectories()
