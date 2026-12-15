@@ -182,14 +182,15 @@ FocusScope {
 
             text: root.currentText === undefined ? "" : root.currentText
 
-            ShortcutOverrideModel {
-                id: shortcutOverrideModel
-                // Left/right should not trigger navigation - override them...
-                directionKeysForOverride: ShortcutOverrideModel.LeftRight
-            }
+            property ShortcutOverrideModel shortcutOverrideModel: null
 
-            Component.onCompleted: {
-                shortcutOverrideModel.init()
+            Component {
+                id: shortcutOverrideModelComp
+
+                ShortcutOverrideModel {
+                    // Left/right should not trigger navigation - override them...
+                    directionKeysForOverride: ShortcutOverrideModel.LeftRight
+                }
             }
 
             Keys.onShortcutOverride: function(event) {
@@ -209,7 +210,12 @@ FocusScope {
                     return;
                 }
 
-                if (shortcutOverrideModel.isShortcutOverrideAllowed(event.key, event.modifiers)) {
+                if (!valueInput.shortcutOverrideModel) {
+                    valueInput.shortcutOverrideModel = shortcutOverrideModelComp.createObject(valueInput)
+                    valueInput.shortcutOverrideModel.init()
+                }
+
+                if (valueInput.shortcutOverrideModel.isShortcutOverrideAllowed(event.key, event.modifiers)) {
                     event.accepted = true
                 } else {
                     event.accepted = false
