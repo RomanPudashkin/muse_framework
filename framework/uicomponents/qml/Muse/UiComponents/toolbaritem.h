@@ -125,7 +125,7 @@ public:
     void setCommandInfo(const rcommand::CommandInfo& info);
     rcommand::CommandInfo commandInfo() const;
     void setCommand(const rcommand::Command& command, Qt::KeyboardModifiers modifiers = Qt::NoModifier);
-    rcommand::Command command() const;
+    const rcommand::Command& command() const;
     void setParams(const rcommand::Params& params);
     rcommand::Params params() const;
     void setCommandState(const rcommand::CommandState& state);
@@ -182,6 +182,7 @@ private:
 
     QString m_id;
     std::map<Qt::KeyboardModifiers, std::string> m_intents;
+    rcommand::Command m_command;
     MnemonicString m_title;
     TranslatableString m_description;
     bool m_showTitle = false;

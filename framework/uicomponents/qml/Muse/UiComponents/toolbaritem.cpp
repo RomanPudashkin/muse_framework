@@ -296,6 +296,7 @@ ToolBarItem::ToolBarItem(const rcommand::CommandInfo& info, ToolBarItemType::Typ
 void ToolBarItem::setCommandInfo(const rcommand::CommandInfo& info)
 {
     m_intents[Qt::NoModifier] = info.command.toString();
+    m_command = info.command;
     setId(QString::fromStdString(intent()));
 
     m_title = info.title;
@@ -309,7 +310,7 @@ void ToolBarItem::setCommandInfo(const rcommand::CommandInfo& info)
 muse::rcommand::CommandInfo ToolBarItem::commandInfo() const
 {
     rcommand::CommandInfo info;
-    info.command = rcommand::Command(intent());
+    info.command = m_command;
     info.title = m_title;
     info.description = m_description;
     info.decoration.iconCode = m_icon;
@@ -322,13 +323,14 @@ void ToolBarItem::setCommand(const rcommand::Command& command, Qt::KeyboardModif
     m_intents[modifiers] = command.toString();
 
     if (modifiers == Qt::NoModifier) {
+        m_command = command;
         setId(QString::fromStdString(intent()));
     }
 }
 
-muse::rcommand::Command ToolBarItem::command() const
+const muse::rcommand::Command& ToolBarItem::command() const
 {
-    return rcommand::Command(intent());
+    return m_command;
 }
 
 std::string ToolBarItem::intent() const
@@ -377,6 +379,7 @@ ToolBarItem::ToolBarItem(const UiAction& action, ToolBarItemType::Type type, QOb
 void ToolBarItem::setAction(const UiAction& action)
 {
     m_intents[Qt::NoModifier] = action.code;
+    m_command = rcommand::Command(action.code);
     m_title = action.title;
     m_description = action.description;
     m_icon = action.iconCode;

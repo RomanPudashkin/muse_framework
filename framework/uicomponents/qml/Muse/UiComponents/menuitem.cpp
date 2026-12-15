@@ -55,6 +55,12 @@ std::string MenuItem::intent() const
     return m_intent;
 }
 
+void MenuItem::setIntent(const std::string& intent)
+{
+    m_intent = intent;
+    m_command = rcommand::Command(intent);
+}
+
 QString MenuItem::code_property() const
 {
     return QString::fromStdString(m_intent);
@@ -290,6 +296,7 @@ MenuItem::MenuItem(const rcommand::CommandInfo& info, QObject* parent)
 void MenuItem::setCommandInfo(const rcommand::CommandInfo& info)
 {
     m_intent = info.command.toString();
+    m_command = info.command;
     setId(QString::fromStdString(m_intent));
 
     m_title = info.title;
@@ -306,7 +313,7 @@ void MenuItem::setCommandInfo(const rcommand::CommandInfo& info)
 muse::rcommand::CommandInfo MenuItem::commandInfo() const
 {
     rcommand::CommandInfo info;
-    info.command = rcommand::Command(m_intent);
+    info.command = m_command;
     info.title = m_title;
     info.description = m_description;
     info.decoration.iconCode = m_icon;
@@ -318,12 +325,13 @@ muse::rcommand::CommandInfo MenuItem::commandInfo() const
 void MenuItem::setCommand(const rcommand::Command& command)
 {
     m_intent = command.toString();
+    m_command = command;
     setId(QString::fromStdString(m_intent));
 }
 
-muse::rcommand::Command MenuItem::command() const
+const muse::rcommand::Command& MenuItem::command() const
 {
-    return rcommand::Command(m_intent);
+    return m_command;
 }
 
 void MenuItem::setParams(const rcommand::Params& params)
@@ -338,7 +346,7 @@ muse::rcommand::Params MenuItem::params() const
 
 void MenuItem::setCommandQuery(const rcommand::CommandQuery& query)
 {
-    m_intent = query.toString();
+    setIntent(query.toString());
     setId(QString::fromStdString(m_intent));
 }
 
@@ -373,7 +381,7 @@ MenuItem::MenuItem(const UiAction& action, QObject* parent)
 
 void MenuItem::setActionCode(const actions::ActionCode& code)
 {
-    m_intent = code;
+    setIntent(code);
 }
 
 muse::actions::ActionCode MenuItem::actionCode() const
@@ -383,7 +391,7 @@ muse::actions::ActionCode MenuItem::actionCode() const
 
 void MenuItem::setAction(const UiAction& action)
 {
-    m_intent = action.code;
+    setIntent(action.code);
     m_title = action.title;
     m_description = action.description;
     m_icon = action.iconCode;
@@ -433,7 +441,7 @@ muse::actions::ActionData MenuItem::args() const
 
 void MenuItem::setQuery(const muse::actions::ActionQuery& query)
 {
-    m_intent = query.toString();
+    setIntent(query.toString());
 }
 
 muse::actions::ActionQuery MenuItem::query() const

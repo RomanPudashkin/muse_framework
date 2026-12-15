@@ -127,7 +127,7 @@ public:
     void setCommandInfo(const rcommand::CommandInfo& info);
     rcommand::CommandInfo commandInfo() const;
     void setCommand(const rcommand::Command& command);
-    rcommand::Command command() const;
+    const rcommand::Command& command() const;
     void setParams(const rcommand::Params& params);
     rcommand::Params params() const;
     void setCommandQuery(const rcommand::CommandQuery& query);
@@ -163,9 +163,11 @@ signals:
     void shortcutsChanged();
 
 private:
+    void setIntent(const std::string& intent);
 
     QString m_id;
     std::string m_intent;
+    rcommand::Command m_command;
     MnemonicString m_title;
     TranslatableString m_description;
     std::vector<std::string> m_shortcuts;
