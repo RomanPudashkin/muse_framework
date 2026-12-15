@@ -35,8 +35,15 @@ SelectableItemListModel::SelectableItemListModel(QObject* parent)
         changedIndexes << selected.indexes();
         changedIndexes << deselected.indexes();
 
-        for (const QModelIndex& idx : changedIndexes) {
-            emit dataChanged(idx, idx, { RoleIsSelected });
+        if (!changedIndexes.isEmpty()) {
+            int firstRow = changedIndexes.first().row();
+            int lastRow = firstRow;
+            for (const QModelIndex& idx : std::as_const(changedIndexes)) {
+                firstRow = std::min(firstRow, idx.row());
+                lastRow = std::max(lastRow, idx.row());
+            }
+
+            emit dataChanged(index(firstRow), index(lastRow), { RoleIsSelected });
         }
 
         emit selectionChanged();
