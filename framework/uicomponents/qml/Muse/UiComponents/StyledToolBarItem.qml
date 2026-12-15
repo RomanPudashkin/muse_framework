@@ -112,13 +112,8 @@ FlatButton {
         root.toggleMenuOpened()
     }
 
-    Canvas {
-        visible: root.isMenuSecondary
-
-        property color fillColor: ui.theme.fontPrimaryColor
-        onFillColorChanged: {
-            requestPaint()
-        }
+    Loader {
+        active: root.isMenuSecondary
 
         width: 4
         height: 4
@@ -127,14 +122,21 @@ FlatButton {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
 
-        onPaint: {
-            const ctx = getContext("2d");
-            ctx.fillStyle = fillColor;
-            ctx.moveTo(width, 0);
-            ctx.lineTo(width, height);
-            ctx.lineTo(0, height);
-            ctx.closePath();
-            ctx.fill();
+        sourceComponent: Canvas {
+            property color fillColor: ui.theme.fontPrimaryColor
+            onFillColorChanged: {
+                requestPaint()
+            }
+
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.fillStyle = fillColor;
+                ctx.moveTo(width, 0);
+                ctx.lineTo(width, height);
+                ctx.lineTo(0, height);
+                ctx.closePath();
+                ctx.fill();
+            }
         }
     }
 
