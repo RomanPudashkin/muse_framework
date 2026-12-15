@@ -54,6 +54,7 @@ QtObject {
         root.hasItemsWithIconOrCheckable = false
         root.hasItemsWithSubmenu = false
         root.hasItemsWithShortcut = false
+        root.hasItemsWithWideIcon = false
 
         //! NOTE Policy:
         //! - if the menu contains checkable items, space for the checkmarks is reserved

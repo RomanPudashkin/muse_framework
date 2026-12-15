@@ -395,7 +395,10 @@ MenuView {
             model: filteredModel.filteredModel
 
             onModelChanged: {
-                root.menuMetrics = root.menuMetricsComponent.createObject(root)
+                if (!root.menuMetrics) {
+                    root.menuMetrics = root.menuMetricsComponent.createObject(root)
+                }
+
                 root.menuMetrics.calculate(listView.model)
             }
 
