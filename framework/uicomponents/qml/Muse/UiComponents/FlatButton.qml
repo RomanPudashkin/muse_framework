@@ -98,7 +98,7 @@ FocusScope {
     property bool isClickOnKeyNavTriggered: true
 
     property Component contentItem: null
-    property Component backgroundItem: defaultBackgroundComponent
+    property Component backgroundItem: null
 
     enum ButtonType {
         TextOnly,
@@ -165,54 +165,54 @@ FocusScope {
         }
     }
 
+    Rectangle {
+        id: background
+
+        anchors.fill: parent
+        visible: !root.backgroundItem
+
+        color: root.normalColor
+        opacity: ui.theme.buttonOpacityNormal
+
+        radius: root.backgroundRadius
+        border.width: ui.theme.borderWidth
+        border.color: ui.theme.strokeColor
+
+        NavigationFocusBorder {
+            navigationCtrl: navCtrl
+            drawOutsideParent: !root.drawFocusBorderInsideRect
+        }
+
+        states: [
+            State {
+                name: "PRESSED"
+                when: mouseArea.pressed
+
+                PropertyChanges {
+                    target: background
+                    color: root.hoverHitColor
+                    opacity: ui.theme.buttonOpacityHit
+                }
+            },
+
+            State {
+                name: "HOVERED"
+                when: mouseArea.containsMouse && !mouseArea.pressed
+
+                PropertyChanges {
+                    target: background
+                    color: root.hoverHitColor
+                    opacity: ui.theme.buttonOpacityHover
+                }
+            }
+        ]
+    }
+
     Loader {
         anchors.fill: parent
 
+        active: Boolean(root.backgroundItem)
         sourceComponent: root.backgroundItem
-    }
-
-    Component {
-        id: defaultBackgroundComponent
-
-        Rectangle {
-            id: background
-
-            color: root.normalColor
-            opacity: ui.theme.buttonOpacityNormal
-
-            radius: root.backgroundRadius
-            border.width: ui.theme.borderWidth
-            border.color: ui.theme.strokeColor
-
-            NavigationFocusBorder {
-                navigationCtrl: navCtrl
-                drawOutsideParent: !root.drawFocusBorderInsideRect
-            }
-
-            states: [
-                State {
-                    name: "PRESSED"
-                    when: mouseArea.pressed
-
-                    PropertyChanges {
-                        target: background
-                        color: root.hoverHitColor
-                        opacity: ui.theme.buttonOpacityHit
-                    }
-                },
-
-                State {
-                    name: "HOVERED"
-                    when: mouseArea.containsMouse && !mouseArea.pressed
-
-                    PropertyChanges {
-                        target: background
-                        color: root.hoverHitColor
-                        opacity: ui.theme.buttonOpacityHover
-                    }
-                }
-            ]
-        }
     }
 
     Loader {
