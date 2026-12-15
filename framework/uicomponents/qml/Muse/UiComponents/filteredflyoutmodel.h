@@ -56,9 +56,9 @@ private:
     //! NOTE: We use separate models here so that we don't need to re-build filtered lists every time the
     //! filter text changes. The flattened model is built every time setModel is called, and the filtered
     //! model is set every time the text changes...
-    QVariant m_flattenedModel;
-    QVariant m_filteredModel;
+    QVariantList m_flattenedModel;
+    QVariantList m_filteredModel;
 
-    QVariant m_alwaysAppend;
+    QVariantMap m_alwaysAppend;
 };
 }

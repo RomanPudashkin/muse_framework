@@ -27,7 +27,7 @@
 using namespace muse::uicomponents;
 
 // Recursively traverse a flyout tree, collect all "leaves" (items without a sub item)...
-static void flattenTreeModel(const QVariant& treeModel, const QString& categoryTitle, QVariantList& result, QVariant& alwaysAppend)
+static void flattenTreeModel(const QVariant& treeModel, const QString& categoryTitle, QVariantList& result, QVariantMap& alwaysAppend)
 {
     for (const QVariant& item : treeModel.toList()) {
         QVariantMap menuItem = item.toMap();
@@ -79,7 +79,7 @@ QVariant FilteredFlyoutModel::rawModel() const
 
 QVariant FilteredFlyoutModel::filteredModel() const
 {
-    return m_filterText.isEmpty() ? m_rawModel : m_filteredModel;
+    return m_filterText.isEmpty() ? m_rawModel : QVariant(m_filteredModel);
 }
 
 void FilteredFlyoutModel::setRawModel(const QVariant& model)
@@ -89,11 +89,9 @@ void FilteredFlyoutModel::setRawModel(const QVariant& model)
     }
     m_rawModel = model;
 
-    QVariantList result;
-    QVariant alwaysAppend;
-    flattenTreeModel(m_rawModel, QString(), result, alwaysAppend);
-    m_alwaysAppend = alwaysAppend;
-    m_flattenedModel = result;
+    m_flattenedModel.clear();
+    m_alwaysAppend.clear();
+    flattenTreeModel(m_rawModel, QString(), m_flattenedModel, m_alwaysAppend);
 
     emit modelChanged();
 }
@@ -106,12 +104,12 @@ void FilteredFlyoutModel::setFilterText(const QString& filterText)
     m_filterText = filterText;
 
     QVariantList newModel;
-    newModel.reserve(m_flattenedModel.toList().size());
+    newModel.reserve(m_flattenedModel.size());
 
     QString currentPrefix;
 
-    for (const QVariant& item : m_flattenedModel.toList()) {
-        QVariantMap itemMap = item.toMap();
+    for (const QVariant& item : std::as_const(m_flattenedModel)) {
+        const QVariantMap itemMap = item.toMap();
         const QString title = itemMap.value("title").toString();
         if (!title.contains(m_filterText, Qt::CaseInsensitive)) {
             continue;
@@ -131,12 +129,12 @@ void FilteredFlyoutModel::setFilterText(const QString& filterText)
         newModel << item;
     }
 
-    if (!m_alwaysAppend.isNull()) {
+    if (!m_alwaysAppend.isEmpty()) {
         newModel << QVariantMap(); // Separator...
         newModel << m_alwaysAppend;
     }
 
-    m_filteredModel = newModel;
+    m_filteredModel = std::move(newModel);
 
     emit modelChanged();
 }
