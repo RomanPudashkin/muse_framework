@@ -23,6 +23,7 @@
 #pragma once
 
 #include <QObject>
+#include <QKeySequence>
 #include <qqmlintegration.h>
 
 #include "async/asyncable.h"
@@ -70,7 +71,7 @@ private:
     void loadDisallowedOverrides();
     shortcuts::Shortcut disallowedOverride(Qt::Key key, Qt::KeyboardModifiers modifiers) const;
 
-    shortcuts::ShortcutList m_notAllowedForOverrideShortcuts;
+    std::vector<std::pair<QKeySequence, shortcuts::Shortcut> > m_notAllowedForOverrideSequences;
     DirectionKeys m_directionKeysForOverride = DirectionKey::None;
 };
 }

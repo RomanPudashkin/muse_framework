@@ -90,7 +90,7 @@ void ShortcutOverrideModel::setDirectionKeysForOverride(const ShortcutOverrideMo
 
 void ShortcutOverrideModel::loadDisallowedOverrides()
 {
-    m_notAllowedForOverrideShortcuts.clear();
+    ShortcutList shortcuts;
 
     //! NOTE: navigation shortcuts cannot be overridden...
     static const std::vector<std::string> actionCodes {
@@ -108,31 +108,35 @@ void ShortcutOverrideModel::loadDisallowedOverrides()
     };
 
     for (const std::string& actionCode : actionCodes) {
-        m_notAllowedForOverrideShortcuts.push_back(shortcutsRegister()->shortcut(actionCode));
+        shortcuts.push_back(shortcutsRegister()->shortcut(actionCode));
     }
 
     if (!m_directionKeysForOverride.testFlag(DirectionKey::LeftRight)) {
         // We don't want to override left/right - dispatch navigation instead...
-        m_notAllowedForOverrideShortcuts.push_back(shortcutsRegister()->shortcut("nav-left"));
-        m_notAllowedForOverrideShortcuts.push_back(shortcutsRegister()->shortcut("nav-right"));
+        shortcuts.push_back(shortcutsRegister()->shortcut("nav-left"));
+        shortcuts.push_back(shortcutsRegister()->shortcut("nav-right"));
     }
 
     if (!m_directionKeysForOverride.testFlag(DirectionKey::UpDown)) {
         // We don't want to override up/down - dispatch navigation instead...
-        m_notAllowedForOverrideShortcuts.push_back(shortcutsRegister()->shortcut("nav-up"));
-        m_notAllowedForOverrideShortcuts.push_back(shortcutsRegister()->shortcut("nav-down"));
+        shortcuts.push_back(shortcutsRegister()->shortcut("nav-up"));
+        shortcuts.push_back(shortcutsRegister()->shortcut("nav-down"));
+    }
+
+    m_notAllowedForOverrideSequences.clear();
+    for (const Shortcut& shortcut : shortcuts) {
+        for (const std::string& seq : shortcut.sequences) {
+            m_notAllowedForOverrideSequences.emplace_back(QKeySequence(QString::fromStdString(seq)), shortcut);
+        }
     }
 }
 
 Shortcut ShortcutOverrideModel::disallowedOverride(Qt::Key key, Qt::KeyboardModifiers modifiers) const
 {
     QKeySequence keySequence(modifiers | key);
-    for (const Shortcut& shortcut : m_notAllowedForOverrideShortcuts) {
-        for (const std::string& seq : shortcut.sequences) {
-            QKeySequence shortcutSequence(QString::fromStdString(seq));
-            if (shortcutSequence == keySequence) {
-                return shortcut;
-            }
+    for (const auto& [sequence, shortcut] : m_notAllowedForOverrideSequences) {
+        if (sequence == keySequence) {
+            return shortcut;
         }
     }
 
