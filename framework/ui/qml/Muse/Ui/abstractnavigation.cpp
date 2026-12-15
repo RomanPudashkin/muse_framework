@@ -58,10 +58,6 @@ void AbstractNavigation::componentComplete()
         m_accessible->componentComplete();
     }
 
-    navigationController()->highlightChanged().onNotify(this, [this](){
-        emit highlightChanged();
-    }, async::Asyncable::Mode::SetReplace);
-
     m_isComponentCompleted = true;
 }
 
@@ -211,6 +207,15 @@ void AbstractNavigation::setActive(bool active)
     }
 
     m_active = active;
+
+    if (m_active) {
+        navigationController()->highlightChanged().onNotify(this, [this](){
+            emit highlightChanged();
+        }, async::Asyncable::Mode::SetReplace);
+    } else {
+        navigationController()->highlightChanged().disconnect(this);
+    }
+
     emit activeChanged(m_active);
     emit highlightChanged();
 
