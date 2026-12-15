@@ -50,13 +50,11 @@ FocusScope {
             Layout.preferredWidth: width
 
             // Make mouse area fill the whole area to get desired hover effect
-            readonly property rect mouseAreaRect: contentRow.mapToItem(this, 0, 0, contentRow.width, contentRow.height)
-
             mouseArea.anchors.fill: null
-            mouseArea.x: mouseAreaRect.x
-            mouseArea.y: mouseAreaRect.y
-            mouseArea.width: mouseAreaRect.width
-            mouseArea.height: mouseAreaRect.height
+            mouseArea.x: -eyeButton.x
+            mouseArea.y: -eyeButton.y
+            mouseArea.width: contentRow.width
+            mouseArea.height: contentRow.height
 
             icon: root.isVisible ? IconCode.EYE_OPEN : IconCode.EYE_CLOSED
             transparent: true
