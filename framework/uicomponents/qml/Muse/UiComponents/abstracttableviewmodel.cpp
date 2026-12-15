@@ -469,12 +469,12 @@ void AbstractTableViewModel::selectRowCells(int row)
         return;
     }
 
-    for (int column = 0; column < columnCount(); ++column) {
-        QModelIndex index = this->index(row, column);
-        if (index.isValid()) {
-            m_selectionModel->select(index, QItemSelectionModel::Select);
-        }
+    const int columns = columnCount();
+    if (columns == 0) {
+        return;
     }
+
+    m_selectionModel->select(QItemSelection(index(row, 0), index(row, columns - 1)), QItemSelectionModel::Select);
 }
 
 void AbstractTableViewModel::deselectRowCells(int row)
@@ -483,10 +483,10 @@ void AbstractTableViewModel::deselectRowCells(int row)
         return;
     }
 
-    for (int column = 0; column < columnCount(); ++column) {
-        QModelIndex index = this->index(row, column);
-        if (index.isValid()) {
-            m_selectionModel->select(index, QItemSelectionModel::Deselect);
-        }
+    const int columns = columnCount();
+    if (columns == 0) {
+        return;
     }
+
+    m_selectionModel->select(QItemSelection(index(row, 0), index(row, columns - 1)), QItemSelectionModel::Deselect);
 }
