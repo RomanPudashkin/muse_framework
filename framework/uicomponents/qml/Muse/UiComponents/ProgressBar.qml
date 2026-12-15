@@ -22,7 +22,6 @@
 import QtQuick
 
 import Muse.Ui
-import Muse.GraphicalEffects
 
 FocusScope {
     id: root
@@ -87,22 +86,27 @@ FocusScope {
         border.width: Math.max(ui.theme.borderWidth, 1)
 
         Item {
+            id: progressArea
+
             anchors.fill: parent
             anchors.margins: backgroundRect.border.width
 
-            layer.enabled: ui.isEffectsAllowed
-            layer.effect: RoundedCornersEffect {
-                radius: backgroundRect.radius - anchors.margins
-            }
-
             Rectangle {
                 id: progressRect
+
+                readonly property real cornerRadius: backgroundRect.radius - backgroundRect.border.width
+                readonly property bool reachesEnd: progressRect.width >= progressArea.width - progressRect.cornerRadius
 
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
 
-                width: parent.width * Math.min(root.value / root.to, 1)
+                width: progressArea.width * Math.min(root.value / root.to, 1)
+
+                topLeftRadius: progressRect.cornerRadius
+                bottomLeftRadius: progressRect.cornerRadius
+                topRightRadius: progressRect.reachesEnd ? progressRect.cornerRadius : 0
+                bottomRightRadius: progressRect.reachesEnd ? progressRect.cornerRadius : 0
 
                 color: ui.theme.accentColor
             }
