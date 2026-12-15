@@ -339,6 +339,7 @@ void PolylinePlot::setBaselineN(qreal v)
     }
 
     m_baselineN = v;
+    m_polylinePxValid = false;
     emit baselineNChanged();
 
     update();
@@ -805,6 +806,7 @@ void PolylinePlot::updateBaselineFromDefaultValue()
     }
 
     m_baselineN = baseline;
+    m_polylinePxValid = false;
     emit baselineNChanged();
 }
 
@@ -941,6 +943,7 @@ void PolylinePlot::rebuildVisiblePoints()
 {
     m_pointsNVisible.clear();
     m_visibleToDomainIndex.clear();
+    m_polylinePxValid = false;
 
     const double xRange = (m_xTo - m_xFrom);
     const double yRange = (m_yTo - m_yFrom);
@@ -1039,9 +1042,16 @@ void PolylinePlot::rebuildVisiblePoints()
     update();
 }
 
-QVector<QPointF> PolylinePlot::polylinePx() const
+const QVector<QPointF>& PolylinePlot::polylinePx() const
 {
-    QVector<QPointF> pts;
+    if (m_polylinePxValid) {
+        return m_polylinePx;
+    }
+
+    m_polylinePxValid = true;
+
+    QVector<QPointF>& pts = m_polylinePx;
+    pts.clear();
 
     if (width() <= 0 || height() <= 0) {
         return pts;
@@ -1063,23 +1073,19 @@ QVector<QPointF> PolylinePlot::polylinePx() const
     }
 
     // 2+ points -> polyline
-    QVector<QPointF> sorted = m_pointsNVisible;
-    std::sort(sorted.begin(), sorted.end(),
-              [](const QPointF& a, const QPointF& b) { return a.x() < b.x(); });
-
-    const QPointF firstN = sorted.front();
-    const QPointF lastN  = sorted.back();
+    const QPointF firstN = m_pointsNVisible.front();
+    const QPointF lastN  = m_pointsNVisible.back();
 
     const qreal firstYpx = toPxY(this, firstN.y());
     const qreal lastYpx  = toPxY(this, lastN.y());
 
-    pts.reserve(sorted.size() + 2);
+    pts.reserve(m_pointsNVisible.size() + 2);
 
     // left horizontal segment start
     pts.push_back(QPointF(0.0, firstYpx));
 
     // actual points
-    for (const auto& pN : sorted) {
+    for (const QPointF& pN : m_pointsNVisible) {
         if (pN.x() < 0.0 || pN.x() > 1.0) {
             // ignore synthetic boundary points
             continue;

@@ -228,7 +228,7 @@ protected:
     void mouseDoubleClickEvent(QMouseEvent* e) override;
 
 private:
-    QVector<QPointF> polylinePx() const;
+    const QVector<QPointF>& polylinePx() const;
     bool isNearLinePx(const QPointF& px) const;
     GhostPoint ghostPointToPolylinePx(const QPointF& px) const;
     int pointIndexAtPx(const QPointF& px) const;
@@ -283,6 +283,9 @@ private:
 
     // mapping for m_pointsNVisible -> index in m_points
     QVector<int> m_visibleToDomainIndex;
+
+    mutable QVector<QPointF> m_polylinePx;
+    mutable bool m_polylinePxValid = false;
 
     QVector<QColor> m_colorsUnderLine;
 
