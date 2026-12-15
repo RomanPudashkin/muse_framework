@@ -412,17 +412,16 @@ int AbstractTableViewModel::findRowForCell(TableViewCell* cell) const
 
 int AbstractTableViewModel::findColumnForCell(TableViewCell* cell) const
 {
-    int column = -1;
     for (int row = 0; row < m_table.size(); ++row) {
-        for (int col = 0; col < m_table.size(); ++col) {
-            if (m_table.at(row).at(col) == cell) {
-                column = col;
-                break;
+        const QVector<TableViewCell*>& cells = m_table.at(row);
+        for (int col = 0; col < cells.size(); ++col) {
+            if (cells.at(col) == cell) {
+                return col;
             }
         }
     }
 
-    return column;
+    return -1;
 }
 
 void AbstractTableViewModel::onSelectionChanged(const QItemSelection& selected, const QItemSelection& deselected)
