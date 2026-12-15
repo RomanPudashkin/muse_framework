@@ -90,6 +90,8 @@ void ShortcutOverrideModel::setDirectionKeysForOverride(const ShortcutOverrideMo
 
 void ShortcutOverrideModel::loadDisallowedOverrides()
 {
+    m_notAllowedForOverrideShortcuts.clear();
+
     //! NOTE: navigation shortcuts cannot be overridden...
     static const std::vector<std::string> actionCodes {
         "nav-next-section",
