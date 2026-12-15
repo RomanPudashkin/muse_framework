@@ -22,6 +22,8 @@
 
 #include "qmlaccessible.h"
 
+#include <utility>
+
 #include <QQuickWindow>
 #include <QTextBoundaryFinder>
 
@@ -43,9 +45,10 @@ AccessibleItem::AccessibleItem(const muse::modularity::ContextPtr& iocCtx, QObje
 
 AccessibleItem::~AccessibleItem()
 {
-    QList<AccessibleItem*> children = m_children;
+    const QList<AccessibleItem*> children = std::exchange(m_children, {});
     for (AccessibleItem* ch : children) {
-        ch->setAccessibleParent(nullptr);
+        ch->m_accessibleParent = nullptr;
+        emit ch->accessiblePrnChanged();
     }
 
     if (accessibilityController() && accessibilityController()->isReg(this)) {

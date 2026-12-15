@@ -264,9 +264,7 @@ void AccessibilityController::unreg(IAccessible* aitem)
         m_pretendFocus = nullptr;
     }
 
-    if (m_children.contains(aitem)) {
-        m_children.removeOne(aitem);
-    }
+    m_children.removeOne(aitem);
 
     // VoiceOver: Use QObject not QAccessibleInterface in QAccessible…Event() constructors.
     QAccessibleEvent ev(item.object, QAccessible::ObjectDestroyed);
