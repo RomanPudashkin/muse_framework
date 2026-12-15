@@ -25,6 +25,7 @@
 # set(MODULE_TEST_SRC ...)           - set sources and headers files
 # set(MODULE_TEST_LINK ...)          - set libraries for link
 # set(MODULE_TEST_DATA_ROOT ...)     - set test data root path
+# set(MODULE_TEST_PCH ...)           - set extra headers for the precompiled header
 
 # After all the settings you need to do:
 # include(${PROJECT_SOURCE_DIR}/framework/testing/gtest.cmake)
@@ -83,5 +84,21 @@ target_link_libraries(${MODULE_TEST}
     ${MODULE_TEST_LINK}
     ${COVERAGE_FLAGS}
     )
+
+if (MUSE_COMPILE_USE_PCH)
+    # pch.h includes QtQml and QtQuick headers
+    find_package(Qt6 REQUIRED COMPONENTS Qml Quick)
+    target_include_directories(${MODULE_TEST} PRIVATE
+        $<TARGET_PROPERTY:Qt6::Qml,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:Qt6::Quick,INTERFACE_INCLUDE_DIRECTORIES>
+    )
+
+    target_precompile_headers_clang_ccache(${MODULE_TEST} PRIVATE
+        <gtest/gtest.h>
+        <gmock/gmock.h>
+        ${MUSE_FRAMEWORK_PATH}/buildscripts/pch/pch.h
+        ${MODULE_TEST_PCH}
+    )
+endif()
 
 add_test(NAME ${MODULE_TEST} COMMAND ${MODULE_TEST})
