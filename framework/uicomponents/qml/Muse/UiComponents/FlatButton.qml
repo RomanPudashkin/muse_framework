@@ -226,7 +226,7 @@ FocusScope {
 
         sourceComponent: root.contentItem ? root.contentItem : defaultContentComponent
         readonly property Component defaultContentComponent: {
-            if (root.buttonType === FlatButton.IconOnly && !Boolean(root.text)) {
+            if (root.buttonType === FlatButton.IconOnly) {
                 return iconOnlyContentComponent
             }
 
@@ -269,7 +269,7 @@ FocusScope {
                 text: root.text
                 font: root.textFont
                 wrapMode: Text.Wrap
-                visible: !isEmpty && root.buttonType != FlatButton.IconOnly
+                visible: !verticalTextLabel.isEmpty
             }
         }
     }
