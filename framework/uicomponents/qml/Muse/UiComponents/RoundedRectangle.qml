@@ -21,103 +21,30 @@
  */
 import QtQuick
 
-Canvas {
+Item {
     id: root
 
     property real radius: 0
 
-    property real topLeftRadius: radius
-    property real topRightRadius: radius
-    property real bottomLeftRadius: radius
-    property real bottomRightRadius: radius
+    property real topLeftRadius: root.radius
+    property real topRightRadius: root.radius
+    property real bottomLeftRadius: root.radius
+    property real bottomRightRadius: root.radius
 
     property color color: "#FFFFFF"
 
     property Border border: Border {}
 
-    onColorChanged: { requestPaint() }
-    onBorderChanged: { requestPaint() }
+    Rectangle {
+        anchors.fill: parent
 
-    Connections {
-        target: border
-        function onColorChanged() { requestPaint() }
-        function onWidthChanged() { requestPaint() }
-    }
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
 
-    onTopLeftRadiusChanged: { requestPaint() }
-    onTopRightRadiusChanged: { requestPaint() }
-    onBottomRightRadiusChanged: { requestPaint() }
-    onBottomLeftRadiusChanged: { requestPaint() }
-
-    onOpacityChanged: { requestPaint() }
-    onActiveFocusChanged: { requestPaint() }
-
-    onPaint: {
-        roundRect(0, 0, width, height)
-    }
-
-    function roundRect(x1, y1, x2, y2)
-    {
-        const context = root.getContext("2d")
-
-        context.clearRect(0, 0, width, height)
-
-        let needsFill = color.a > 0
-        let needsStroke = border.width > 0 && border.color.a > 0
-
-        if (!needsFill && !needsStroke) {
-            return
-        }
-
-        context.clearRect(0, 0, width, height)
-
-        context.beginPath()
-        context.fillStyle = root.color
-        context.strokeStyle = root.border.color
-        context.lineWidth = root.border.width
-
-        let b = border.width / 2
-        let x1Inner = x1 + b
-        let y1Inner = y1 + b
-        let x2Inner = x2 - b
-        let y2Inner = y2 - b
-
-        context.moveTo(x1 + topLeftRadius, y1Inner)
-
-        if (topRightRadius == 0) {
-            context.lineTo(x2Inner, y1Inner)
-        } else {
-            context.lineTo(x2 - topRightRadius, y1Inner)
-            context.quadraticCurveTo(x2Inner, y1Inner, x2Inner, y1 + topRightRadius)
-        }
-
-        if (bottomRightRadius == 0) {
-            context.lineTo(x2Inner, y2Inner)
-        } else {
-            context.lineTo(x2Inner, y2 - bottomRightRadius)
-            context.quadraticCurveTo(x2Inner, y2Inner, x2 - bottomRightRadius, y2Inner)
-        }
-
-        if (bottomLeftRadius == 0) {
-            context.lineTo(x1Inner, y2Inner)
-        } else {
-            context.lineTo(x1 + bottomLeftRadius, y2Inner)
-            context.quadraticCurveTo(x1Inner, y2Inner, x1Inner, y2 - bottomLeftRadius)
-        }
-
-        if (topLeftRadius == 0) {
-            context.lineTo(x1Inner, y1Inner)
-        } else {
-            context.lineTo(x1Inner, y1 + topLeftRadius)
-            context.quadraticCurveTo(x1Inner, y1Inner, x1 + topLeftRadius, y1Inner)
-        }
-
-        if (needsFill) {
-            context.fill()
-        }
-
-        if (needsStroke) {
-            context.stroke()
-        }
+        color: root.color
+        border.width: root.border.width
+        border.color: root.border.color
     }
 }
