@@ -35,10 +35,10 @@ FocusScope {
     property var currentText: ""
     property alias validator: valueInput.validator
     property alias maximumLength: valueInput.maximumLength
-    property alias measureUnitsSymbol: measureUnitsLabel.text
+    property string measureUnitsSymbol: ""
 
     property alias hint: valueInput.placeholderText
-    property alias hintIcon: hintIcon.iconCode
+    property int hintIcon: IconCode.NONE
     property bool clearTextButtonVisible: false
 
     property alias textHorizontalAlignment: valueInput.horizontalAlignment
@@ -110,7 +110,7 @@ FocusScope {
         enabled: root.enabled && root.visible
 
         accessible.role: MUAccessible.EditableText
-        accessible.name: Boolean(valueInput.text) ? valueInput.text + (measureUnitsLabel.text !== "" ? " " + measureUnitsLabel.text : "")
+        accessible.name: Boolean(valueInput.text) ? valueInput.text + (root.measureUnitsSymbol !== "" ? " " + root.measureUnitsSymbol : "")
                                                   : valueInput.placeholderText
         accessible.visualItem: root
         accessible.text: valueInput.text
@@ -143,19 +143,24 @@ FocusScope {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: hintIcon.visible ? 0 : root.textSidePadding
+        anchors.leftMargin: hintIconLoader.active ? 0 : root.textSidePadding
         anchors.rightMargin: clearTextButtonLoader.visible ? 0 : root.textSidePadding
 
         spacing: 0
 
-        StyledIconLabel {
-            id: hintIcon
+        Loader {
+            id: hintIconLoader
 
             Layout.fillHeight: true
             Layout.preferredWidth: height
             Layout.margins: root.accessoriesPadding
 
-            visible: !isEmpty
+            active: root.hintIcon !== IconCode.NONE
+            visible: hintIconLoader.active
+
+            sourceComponent: StyledIconLabel {
+                iconCode: root.hintIcon
+            }
         }
 
         TextField {
@@ -164,7 +169,7 @@ FocusScope {
             objectName: "TextField"
 
             Layout.alignment: Qt.AlignVCenter
-            Layout.fillWidth: !measureUnitsLabel.visible
+            Layout.fillWidth: !measureUnitsLoader.active
             padding: 0
 
             color: ui.theme.fontPrimaryColor
@@ -271,13 +276,18 @@ FocusScope {
             }
         }
 
-        StyledTextLabel {
-            id: measureUnitsLabel
+        Loader {
+            id: measureUnitsLoader
 
             Layout.alignment: Qt.AlignVCenter
 
-            color: ui.theme.fontPrimaryColor
-            visible: !root.isIndeterminate && !isEmpty
+            active: !root.isIndeterminate && root.measureUnitsSymbol !== ""
+            visible: measureUnitsLoader.active
+
+            sourceComponent: StyledTextLabel {
+                text: root.measureUnitsSymbol
+                color: ui.theme.fontPrimaryColor
+            }
         }
 
         Loader {
@@ -308,20 +318,21 @@ FocusScope {
         }
 
         Item {
-            Layout.fillWidth: measureUnitsLabel.visible
+            Layout.fillWidth: measureUnitsLoader.active
         }
     }
 
-    StyledTextLabel {
-        id: undefinedValueLabel
-
+    Loader {
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
         anchors.leftMargin: 12
 
-        text: root.indeterminateText
-        color: ui.theme.fontPrimaryColor
-        visible: root.isIndeterminate && valueInput.activeFocus === false
+        active: root.isIndeterminate && valueInput.activeFocus === false
+
+        sourceComponent: StyledTextLabel {
+            text: root.indeterminateText
+            color: ui.theme.fontPrimaryColor
+        }
     }
 
     states: [
