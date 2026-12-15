@@ -38,22 +38,10 @@ Item {
 
         anchors.fill: parent
 
-        sourceComponent: StyledToolTip {
-            onClosed: {
-                Qt.callLater(unloadToolTip)
-            }
-        }
-
-        function loadToolTip() {
-            toolTipLoader.active = true
-        }
-
-        function unloadToolTip() {
-            toolTipLoader.active = false
-        }
+        sourceComponent: StyledToolTip {}
 
         function open(parent, title, description, shortcut) {
-            loadToolTip()
+            toolTipLoader.active = true
 
             update(parent, title, description, shortcut)
 
