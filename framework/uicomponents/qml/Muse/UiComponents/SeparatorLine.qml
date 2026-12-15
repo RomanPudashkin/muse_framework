@@ -30,69 +30,25 @@ Rectangle {
     property int orientation: prv.parentIsHorizontal ? Qt.Vertical : Qt.Horizontal
     property int thickness: 1
 
+    implicitWidth: prv.isHorizontal ? 0 : root.thickness
+    implicitHeight: prv.isHorizontal ? root.thickness : 0
+
+    anchors.left: prv.anchorToParent && prv.isHorizontal ? root.parent.left : undefined
+    anchors.right: prv.anchorToParent && prv.isHorizontal ? root.parent.right : undefined
+    anchors.top: prv.anchorToParent && !prv.isHorizontal ? root.parent.top : undefined
+    anchors.bottom: prv.anchorToParent && !prv.isHorizontal ? root.parent.bottom : undefined
+
+    Layout.fillWidth: prv.isHorizontal
+    Layout.fillHeight: !prv.isHorizontal
+
     color: ui.theme.strokeColor
 
     QtObject {
         id: prv
 
+        readonly property bool isHorizontal: root.orientation === Qt.Horizontal
         readonly property bool parentIsHorizontal: root.parent instanceof Row || root.parent instanceof RowLayout
         readonly property bool parentIsLayout: root.parent instanceof ColumnLayout || root.parent instanceof RowLayout || root.parent instanceof GridLayout
-        readonly property bool parentIsLoader: root.parent instanceof Loader
+        readonly property bool anchorToParent: Boolean(root.parent) && !prv.parentIsLayout && !(root.parent instanceof Loader)
     }
-
-    states: [
-        State {
-            name: "HORIZONTAL"
-            when: root.orientation == Qt.Horizontal
-
-            PropertyChanges {
-                target: root
-                implicitHeight: root.thickness
-                height: root.thickness
-                Layout.fillWidth: true
-            }
-
-            StateChangeScript {
-                script: {
-                    if (prv.parentIsLayout) {
-                        root.Layout.fillWidth = true
-                    } else {
-                        if (prv.parentIsLoader && root.parent.status !== Loader.Ready) {
-                            return
-                        }
-
-                        root.anchors.left = root.parent.left
-                        root.anchors.right = root.parent.right
-                    }
-                }
-            }
-        },
-
-        State {
-            name: "VERTICAL"
-            when: root.orientation == Qt.Vertical
-
-            PropertyChanges {
-                target: root
-                implicitWidth: root.thickness
-                width: root.thickness
-                Layout.fillHeight: true
-            }
-
-            StateChangeScript {
-                script: {
-                    if (prv.parentIsLayout) {
-                        root.Layout.fillHeight = true
-                    } else {
-                        if (prv.parentIsLoader && root.parent.status !== Loader.Ready) {
-                            return
-                        }
-
-                        root.anchors.top = root.parent.top
-                        root.anchors.bottom = root.parent.bottom
-                    }
-                }
-            }
-        }
-    ]
 }
