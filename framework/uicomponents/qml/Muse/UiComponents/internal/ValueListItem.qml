@@ -155,7 +155,7 @@ ListItemBlank {
                     ignoreUnknownSignals: true
                     function onChanged(newVal) {
                         root.item[keyRoleName] = newVal
-                        listItem.keyEdited(newVal)
+                        root.keyEdited(newVal)
                     }
                 }
             }
@@ -223,7 +223,7 @@ ListItemBlank {
                 target: valueLoader.item
                 function onChanged(newVal) {
                     root.item[valueRoleName] = newVal
-                    listItem.valueEdited(newVal)
+                    root.valueEdited(newVal)
                 }
             }
         }
