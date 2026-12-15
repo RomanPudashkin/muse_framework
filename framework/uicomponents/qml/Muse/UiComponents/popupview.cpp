@@ -124,7 +124,9 @@ void PopupView::beforeOpen()
 
     m_closeController->setActive(true);
 
-    qApp->installEventFilter(this);
+    if (m_parentWindow) {
+        m_parentWindow->installEventFilter(this);
+    }
 }
 
 void PopupView::onHidden()
@@ -135,7 +137,9 @@ void PopupView::onHidden()
         m_closeController->setActive(false);
     }
 
-    qApp->removeEventFilter(this);
+    if (m_parentWindow) {
+        m_parentWindow->removeEventFilter(this);
+    }
 }
 
 bool PopupView::eventFilter(QObject* watched, QEvent* event)
