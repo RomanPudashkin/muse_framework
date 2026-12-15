@@ -58,7 +58,7 @@ FocusScope {
     readonly property alias navigation: navCtrl
     readonly property alias accessible: navCtrl.accessible
 
-    readonly property alias clearTextButton: clearTextButtonItem
+    readonly property alias clearTextButton: clearTextButtonLoader.item
 
     signal textChanged(var newTextValue)
     signal textEdited(var newTextValue)
@@ -144,7 +144,7 @@ FocusScope {
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: hintIcon.visible ? 0 : root.textSidePadding
-        anchors.rightMargin: clearTextButtonItem.visible ? 0 : root.textSidePadding
+        anchors.rightMargin: clearTextButtonLoader.visible ? 0 : root.textSidePadding
 
         spacing: 0
 
@@ -280,26 +280,30 @@ FocusScope {
             visible: !root.isIndeterminate && !isEmpty
         }
 
-        FlatButton {
-            id: clearTextButtonItem
+        Loader {
+            id: clearTextButtonLoader
 
             Layout.fillHeight: true
             Layout.preferredWidth: height
             Layout.margins: root.accessoriesPadding
 
-            toolTipTitle: qsTrc("global", "Clear")
-            icon: IconCode.CLOSE_X_ROUNDED
+            active: root.clearTextButtonVisible
             visible: root.clearTextButtonVisible
 
-            transparent: true
-            accentButton: true
+            sourceComponent: FlatButton {
+                toolTipTitle: qsTrc("global", "Clear")
+                icon: IconCode.CLOSE_X_ROUNDED
 
-            navigation.panel: navCtrl.panel
-            navigation.order: navCtrl.order + 1
+                transparent: true
+                accentButton: true
 
-            onClicked: {
-                root.clear()
-                navCtrl.requestActive()
+                navigation.panel: navCtrl.panel
+                navigation.order: navCtrl.order + 1
+
+                onClicked: {
+                    root.clear()
+                    navCtrl.requestActive()
+                }
             }
         }
 
@@ -341,7 +345,7 @@ FocusScope {
         anchors.left: parent.left
 
         height: parent.height
-        width: clearTextButtonItem.visible ? parent.width - clearTextButtonItem.width : parent.width
+        width: clearTextButtonLoader.visible ? parent.width - clearTextButtonLoader.width : parent.width
 
         enabled: root.enabled
         propagateComposedEvents: true
