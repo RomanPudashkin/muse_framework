@@ -81,7 +81,7 @@ Container {
     }
 
     function addButton(text, buttonId, buttonRole, isAccent, isLeftSide) {
-        const button = Qt.createQmlObject("import Muse.UiComponents; FlatButton {}", root) as FlatButton
+        const button = buttonComp.createObject(root) as FlatButton
         button.text = text
         button.accentButton = isAccent
 
@@ -244,6 +244,12 @@ Container {
                 root.moveItem(i, i + 1)
             }
         }
+    }
+
+    Component {
+        id: buttonComp
+
+        FlatButton {}
     }
 
     Component {
