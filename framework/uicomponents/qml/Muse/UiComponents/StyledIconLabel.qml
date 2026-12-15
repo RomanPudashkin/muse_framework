@@ -22,16 +22,23 @@
 import QtQuick
 import Muse.Ui
 
-StyledTextLabel {
+Text {
     id: root
 
     property int iconCode: IconCode.NONE
-    readonly property bool isEmpty: iconCode === IconCode.NONE
+    readonly property bool isEmpty: root.iconCode === IconCode.NONE
+
+    color: ui.theme.fontPrimaryColor
+    opacity: root.enabled ? 1.0 : ui.theme.itemOpacityDisabled
+
+    elide: Text.ElideRight
+    verticalAlignment: Text.AlignVCenter
+    horizontalAlignment: Text.AlignHCenter
 
     font {
         family: ui.theme.iconsFont.family
         pixelSize: ui.theme.iconsFont.pixelSize
     }
 
-    text: !isEmpty ? String.fromCharCode(iconCode) : ""
+    text: !root.isEmpty ? String.fromCharCode(root.iconCode) : ""
 }
