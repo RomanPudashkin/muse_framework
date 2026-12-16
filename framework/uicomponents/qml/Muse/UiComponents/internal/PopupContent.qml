@@ -139,8 +139,8 @@ FocusScope {
             border.color: ui.theme.strokeColor
         }
 
-        Canvas {
-            id: arrow
+        Loader {
+            id: arrowLoader
 
             height: root.popupPosition & PopupPosition.Vertical
                     ? root.padding
@@ -149,12 +149,11 @@ FocusScope {
                    ? 2 * root.padding
                    : root.padding;
 
-            visible: root.showArrow && arrow.height > 0
-            enabled: root.showArrow
+            active: root.showArrow && arrowLoader.height > 0
 
             x: {
                 if (root.popupPosition & PopupPosition.Vertical) {
-                    return root.arrowX - arrow.width / 2 - root.padding;
+                    return root.arrowX - arrowLoader.width / 2 - root.padding;
                 } else if (root.popupPosition & PopupPosition.Left) {
                     return parent.x + parent.width - width - contentBackground.border.width
                 } else if (root.popupPosition & PopupPosition.Right)
@@ -167,53 +166,57 @@ FocusScope {
                 } else if (root.popupPosition & PopupPosition.Bottom) {
                     return -height + contentBackground.border.width
                 } else if (root.popupPosition & PopupPosition.Horizontal)
-                    return root.arrowY - arrow.height / 2 - root.padding;
+                    return root.arrowY - arrowLoader.height / 2 - root.padding;
             }
 
-            onPaint: {
-                var ctx = getContext("2d");
-                ctx.clearRect(0, 0, width, height)
+            sourceComponent: Canvas {
+                id: arrow
 
-                ctx.lineWidth = 2;
-                ctx.fillStyle = contentBackground.color
-                ctx.strokeStyle = contentBorder.border.color
-                ctx.beginPath();
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height)
 
-                if (root.popupPosition & PopupPosition.Top) {
-                    ctx.moveTo(0, 0);
-                    ctx.lineTo(width / 2, height - 1);
-                    ctx.lineTo(width, 0);
-                } else if (root.popupPosition & PopupPosition.Bottom) {
-                    ctx.moveTo(0, height);
-                    ctx.lineTo(width / 2, 1);
-                    ctx.lineTo(width, height);
-                } else if (root.popupPosition & PopupPosition.Left) {
-                    ctx.moveTo(0, 0);
-                    ctx.lineTo(width, height / 2);
-                    ctx.lineTo(0, height);
-                } else if (root.popupPosition & PopupPosition.Right) {
-                    ctx.moveTo(width, 0);
-                    ctx.lineTo(0, height / 2);
-                    ctx.lineTo(width, height);
+                    ctx.lineWidth = 2;
+                    ctx.fillStyle = contentBackground.color
+                    ctx.strokeStyle = contentBorder.border.color
+                    ctx.beginPath();
+
+                    if (root.popupPosition & PopupPosition.Top) {
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(width / 2, height - 1);
+                        ctx.lineTo(width, 0);
+                    } else if (root.popupPosition & PopupPosition.Bottom) {
+                        ctx.moveTo(0, height);
+                        ctx.lineTo(width / 2, 1);
+                        ctx.lineTo(width, height);
+                    } else if (root.popupPosition & PopupPosition.Left) {
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(width, height / 2);
+                        ctx.lineTo(0, height);
+                    } else if (root.popupPosition & PopupPosition.Right) {
+                        ctx.moveTo(width, 0);
+                        ctx.lineTo(0, height / 2);
+                        ctx.lineTo(width, height);
+                    }
+
+                    ctx.stroke();
+                    ctx.fill();
                 }
 
-                ctx.stroke();
-                ctx.fill();
-            }
+                Connections {
+                    target: root
+                    function onPopupPositionChanged() { arrow.requestPaint() }
+                }
 
-            Connections {
-                target: root
-                function onPopupPositionChanged() { arrow.requestPaint() }
-            }
+                Connections {
+                    target: contentBackground
+                    function onColorChanged() { arrow.requestPaint() }
+                }
 
-            Connections {
-                target: contentBackground
-                function onColorChanged() { arrow.requestPaint() }
-            }
-
-            Connections {
-                target: contentBorder.border
-                function onColorChanged() { arrow.requestPaint() }
+                Connections {
+                    target: contentBorder.border
+                    function onColorChanged() { arrow.requestPaint() }
+                }
             }
         }
     }
