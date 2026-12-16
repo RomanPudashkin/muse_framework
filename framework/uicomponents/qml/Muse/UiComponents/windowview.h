@@ -217,6 +217,7 @@ protected:
     bool m_activateParentOnClose = true;
     ui::INavigationControl* m_navigationParentControl = nullptr;
     QMetaObject::Connection m_navigationParentControlDestroyedConn;
+    QMetaObject::Connection m_parentWindowVisibleChangedConn;
 
     bool m_forceClosed = false;
 };

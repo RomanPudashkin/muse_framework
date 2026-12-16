@@ -190,7 +190,8 @@ void WindowView::showView()
     assert(m_parentWindow);
     m_view->setTransientParent(m_parentWindow);
 
-    connect(m_parentWindow, &QWindow::visibleChanged, this, [this](){
+    disconnect(m_parentWindowVisibleChangedConn);
+    m_parentWindowVisibleChangedConn = connect(m_parentWindow, &QWindow::visibleChanged, this, [this](){
         if (!m_view->transientParent() || !m_view->transientParent()->isVisible()) {
             close();
         }
@@ -213,6 +214,8 @@ void WindowView::showView()
 
 void WindowView::onHidden()
 {
+    disconnect(m_parentWindowVisibleChangedConn);
+
     emit isOpenedChanged();
     emit closed(m_forceClosed);
 
