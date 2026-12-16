@@ -537,11 +537,13 @@ void WindowView::resolveNavigationParentControl()
     ui::INavigationControl* ctrl = navigationController()->activeControl();
     setNavigationParentControl(ctrl);
 
+    disconnect(m_navigationParentControlDestroyedConn);
+
     //! NOTE At the moment we have only qml navigation controls
     QObject* qmlCtrl = dynamic_cast<QObject*>(ctrl);
 
     if (qmlCtrl) {
-        connect(qmlCtrl, &QObject::destroyed, this, [this]() {
+        m_navigationParentControlDestroyedConn = connect(qmlCtrl, &QObject::destroyed, this, [this]() {
             setNavigationParentControl(nullptr);
         });
     }
